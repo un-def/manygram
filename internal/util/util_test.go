@@ -1,7 +1,6 @@
 package util
 
 import (
-	"io/ioutil"
 	"os"
 	"path"
 	"testing"
@@ -16,8 +15,7 @@ type TestExistSuite struct {
 }
 
 func (s *TestExistSuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "test-util-exist-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 	s.path = path.Join(dir, "path")
 }

@@ -3,7 +3,6 @@ package config
 import (
 	"bytes"
 	"errors"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,7 +27,7 @@ func (c *Config) Write() error {
 	if err := toml.NewEncoder(buf).Encode(c); err != nil {
 		return err
 	}
-	return ioutil.WriteFile(c.path, buf.Bytes(), 0644)
+	return os.WriteFile(c.path, buf.Bytes(), 0644)
 }
 
 // New returns new empty config
@@ -38,7 +37,7 @@ func New(path string) *Config {
 
 // Read reads the config from the specified location
 func Read(path string) (*Config, error) {
-	bs, err := ioutil.ReadFile(path)
+	bs, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}

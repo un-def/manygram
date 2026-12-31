@@ -3,7 +3,6 @@ package desktop
 import (
 	"errors"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"path"
 	"testing"
@@ -22,8 +21,7 @@ type TestDesktopSuite struct {
 }
 
 func (s *TestDesktopSuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "test-desktop-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 	s.path = path.Join(dir, fmt.Sprintf("telegramdesktop.%s.desktop", profileName))
 }
@@ -34,6 +32,7 @@ func (s *TestDesktopSuite) TearDownTest() {
 }
 
 func (s *TestDesktopSuite) Create() {
+	s.T().Helper()
 	f, err := os.Create(s.path)
 	s.Require().NoError(err)
 	f.Close()
@@ -53,7 +52,7 @@ func (s *TestDesktopSuite) TestCreate() {
 	err := Create(s.dir, profileName, tryExec, exec)
 	s.Require().NoError(err)
 	s.Require().FileExists(s.path)
-	contentByte, err := ioutil.ReadFile(s.path)
+	contentByte, err := os.ReadFile(s.path)
 	s.Require().NoError(err)
 	content := string(contentByte)
 	name := fmt.Sprintf("Telegram Desktop – %s", profileName)

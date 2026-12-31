@@ -2,7 +2,6 @@ package config
 
 import (
 	"errors"
-	"io/ioutil"
 	"os"
 	"path"
 	"testing"
@@ -17,8 +16,7 @@ type BaseSuite struct {
 }
 
 func (s *BaseSuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "test-config-read-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 	s.path = path.Join(dir, "config.toml")
 }
@@ -29,7 +27,8 @@ func (s *BaseSuite) TearDownTest() {
 }
 
 func (s *BaseSuite) WriteConfig(content string) {
-	err := ioutil.WriteFile(s.path, []byte(content), 0644)
+	s.T().Helper()
+	err := os.WriteFile(s.path, []byte(content), 0644)
 	s.Require().NoError(err)
 }
 

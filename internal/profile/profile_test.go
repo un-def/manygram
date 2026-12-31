@@ -2,7 +2,6 @@ package profile
 
 import (
 	"errors"
-	"io/ioutil"
 	"os"
 	"path"
 	"testing"
@@ -18,8 +17,7 @@ type BaseSuite struct {
 }
 
 func (s *BaseSuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "test-profile-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 	s.name = "username"
 	s.path = path.Join(dir, s.name)
@@ -31,6 +29,7 @@ func (s *BaseSuite) TearDownTest() {
 }
 
 func (s *BaseSuite) MakeDir(empty bool) {
+	s.T().Helper()
 	err := os.Mkdir(s.path, 0755)
 	s.Require().NoError(err)
 	if empty {
@@ -178,8 +177,7 @@ type TestIsProfileDirExistSuite struct {
 }
 
 func (s *TestIsProfileDirExistSuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "test-profile-dir-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 }
 

@@ -34,10 +34,12 @@ func (s *BaseSuite) TearDownTest() {
 }
 
 func (s *BaseSuite) Set(value string) {
+	s.T().Helper()
 	os.Setenv(s.varName, value)
 }
 
 func (s *BaseSuite) Unset() {
+	s.T().Helper()
 	os.Unsetenv(s.varName)
 }
 
