@@ -2,12 +2,11 @@ package tg
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"os/exec"
 	"path"
+	"syscall"
 	"testing"
 
 	"github.com/stretchr/testify/suite"
@@ -23,8 +22,7 @@ type TestExecutableSuite struct {
 }
 
 func (s *TestExecutableSuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "test-tg-executable-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 	s.execPath = path.Join(dir, execName)
 }
@@ -34,11 +32,8 @@ func (s *TestExecutableSuite) TearDownTest() {
 	s.Require().NoError(err)
 }
 
-func (s *TestExecutableSuite) ErrorIs(err error, target error) {
-	s.Require().True(errors.Is(err, target), err)
-}
-
 func (s *TestExecutableSuite) CreateFile(path string, isExecutable bool) {
+	s.T().Helper()
 	var perm os.FileMode
 	if isExecutable {
 		perm = 0777
@@ -51,6 +46,7 @@ func (s *TestExecutableSuite) CreateFile(path string, isExecutable bool) {
 }
 
 func (s *TestExecutableSuite) CreateSymlink(src string, dest string) {
+	s.T().Helper()
 	err := os.Symlink(src, dest)
 	s.Require().NoError(err)
 }
@@ -58,14 +54,14 @@ func (s *TestExecutableSuite) CreateSymlink(src string, dest string) {
 func (s *TestExecutableSuite) TestErrPathNotExist() {
 	tg, err := Executable(s.execPath, nil)
 	s.Require().Error(err)
-	s.ErrorIs(err, os.ErrNotExist)
+	s.Require().ErrorIs(err, os.ErrNotExist)
 	s.Require().Nil(tg)
 }
 
 func (s *TestExecutableSuite) TestErrPathIsDir() {
 	tg, err := Executable(s.dir, nil)
 	s.Require().Error(err)
-	s.ErrorIs(err, os.ErrPermission)
+	s.Require().ErrorIs(err, syscall.EISDIR)
 	s.Require().Nil(tg)
 }
 
@@ -73,14 +69,14 @@ func (s *TestExecutableSuite) TestErrPathIsNotExecutable() {
 	s.CreateFile(s.execPath, false)
 	tg, err := Executable(s.execPath, nil)
 	s.Require().Error(err)
-	s.ErrorIs(err, os.ErrPermission)
+	s.Require().ErrorIs(err, os.ErrPermission)
 	s.Require().Nil(tg)
 }
 
 func (s *TestExecutableSuite) TestErrNameNotExist() {
 	tg, err := Executable(execName, nil)
 	s.Require().Error(err)
-	s.ErrorIs(err, exec.ErrNotFound)
+	s.Require().ErrorIs(err, exec.ErrNotFound)
 	s.Require().Nil(tg)
 }
 
@@ -168,8 +164,7 @@ type TestFlatpakSuite struct {
 }
 
 func (s *TestFlatpakSuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "test-bin-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 	s.flatpakPath = path.Join(s.dir, "flatpak")
 	s.origPATH = os.Getenv("PATH")
@@ -183,6 +178,7 @@ func (s *TestFlatpakSuite) TearDownTest() {
 }
 
 func (s *TestFlatpakSuite) CreateFlatpakExecutable(content ...string) {
+	s.T().Helper()
 	f, err := os.OpenFile(s.flatpakPath, os.O_CREATE|os.O_WRONLY, 0777)
 	s.Require().NoError(err)
 	defer f.Close()
@@ -258,8 +254,7 @@ type BaseFakeHOMESuite struct {
 }
 
 func (s *BaseFakeHOMESuite) SetupTest() {
-	dir, err := ioutil.TempDir("", "fake-home-dir-*")
-	s.Require().NoError(err)
+	dir := s.T().TempDir()
 	s.dir = dir
 	s.origHOME = os.Getenv("HOME")
 	os.Setenv("HOME", dir)
