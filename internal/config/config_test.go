@@ -57,7 +57,7 @@ func (s *TestConfigReadSuite) TestReadMalformed() {
 	s.WriteConfig(`bad!format: = 123`)
 	conf, err := Read(s.path)
 	s.Require().Error(err)
-	s.Require().Regexp("bare keys cannot contain", err.Error())
+	s.Require().Regexp("got '!'", err.Error())
 	s.Require().Nil(conf)
 }
 
