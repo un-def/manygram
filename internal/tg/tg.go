@@ -34,9 +34,9 @@ func Executable(path string, args []string) (*TelegramDesktop, error) {
 
 // Run executes telegram-desktop executable
 func (tg *TelegramDesktop) Run(profilePath string, extraArgs []string, wait bool) error {
-	args := make([]string, len(tg.Args)+len(extraArgs)+3)
-	copy(args, tg.Args)
-	args = append(args, "-many", "-workdir", profilePath)
+	args := make([]string, 0, len(tg.Args)+2+len(extraArgs))
+	args = append(args, tg.Args...)
+	args = append(args, "--workdir", profilePath)
 	args = append(args, extraArgs...)
 	cmd := exec.Command(tg.Path, args...)
 	if wait {
